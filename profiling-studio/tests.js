@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'),SL=require('./dist/data.js');
+assert.equal(SL.core.length,5);
+assert.equal(SL.phases.length,6);
+assert.equal(new Set(SL.metrics.map(m=>m.key)).size,SL.metrics.length);
+assert(SL.core.every(k=>SL.byId[k].modules.includes('Core 5')));
+const a=SL.demo().athletes[0];assert.equal(SL.latest(a,'sprint10').value,2.02);assert.equal(SL.change(a,'sprint10').kind,'improved');
+const t=SL.latest(a,'deadliftPower');assert(SL.comparable(t,{...t,context:{load:40,mass:50}}));assert(!SL.comparable(t,{...t,context:{load:60,mass:50}}));assert(!SL.comparable(t,{...t,protocol:'Changed protocol'}));
+const r=SL.latest(a,'hrRecovery');assert(!SL.comparable(r,{...r,context:{...r.context,interval:90}}));
+assert.equal(SL.deriveValue(SL.byId.eur,{cmj:30,sj:25}),1.2);
+assert.equal(SL.deriveValue(SL.byId.bjRel,{broadJump:180},150),1.2);
+assert.equal(SL.deriveValue(SL.byId.bjRel,{broadJump:180},0),null);
+assert.equal(SL.deriveValue(SL.byId.coddL,{codL:3,sprint10:2},null,false),null);
+assert.equal(SL.deriveValue(SL.byId.coddL,{codL:3,sprint10:2},null,true),1);
+assert.equal(SL.validDate('2026-12-18'),true);assert.equal(SL.validDate('2026-02-31'),false);
+console.log('All domain model checks passed.');
